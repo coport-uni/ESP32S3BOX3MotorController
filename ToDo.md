@@ -385,3 +385,15 @@ Format:
 - [x] Full suite 8/8 PASS.
 - [ ] Caveat unchanged: a fully dead link can't receive F7, so that one
       motor still can't be software-stopped (hardware e-stop only).
+
+## 2026-06-24 | Single Z-axis bring-up test script
+- [x] Add `claude_test/test_single_z.py` — interactive probe for one
+      freshly-assembled Z motor (single adapter, no paired partner)
+- [x] Auto-homing OFF by default; endstops armed manually so jog/move
+      respect limits during unverified bring-up
+- [x] Expose `Z_INVERT` / `Z_COORD_INVERT` / `JOG_SPEED_RPM` as constants
+      to flip after the first direction check
+- [x] Document in `claude_test/README.md`
+
+> Single-Z probe lets a new Z assembly be jogged/moved/homed one command
+> at a time before trusting it to bridge.py's paired auto-home path.
