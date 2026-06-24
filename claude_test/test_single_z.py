@@ -19,7 +19,13 @@
 #   h        run homing (only after jog direction is confirmed safe!)
 #   q        stop and quit
 
+import os
 import sys
+
+# mks_motor.py lives in the project root, one level up from claude_test/.
+# Add it to the path so this probe runs whether invoked from the root or
+# from inside claude_test/.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from mks_motor import MKSMotor, prepare_usb_nodes, release_ftdi_sio
 
