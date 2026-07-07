@@ -18,7 +18,7 @@ from mks_motor import MKSMotor, prepare_usb_nodes, release_ftdi_sio
 
 # Same X-adapter identification scheme as bridge.py — only X needs an
 # explicit serial; the two Z adapters are picked up automatically.
-SERIAL_X = 'NTAM63XD'
+SERIAL_X = 'NTAMU6TO'
 
 HOME_DIR_Z = 0x00
 HOME_DIR_X = 0x01

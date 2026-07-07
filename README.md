@@ -166,7 +166,7 @@ for i,(u,_) in enumerate(Ftdi.list_devices()):
 With only the X adapter plugged in you should see exactly one entry, e.g.:
 
 ```
-index=0  serial=NTAM63XD
+index=0  serial=NTAMU6TO
 ```
 
 Set `SERIAL_X` in [bridge.py](bridge.py) to that string. Z adapters don't
@@ -256,7 +256,7 @@ Defaults (edit at the top of [bridge.py](bridge.py) if needed):
 |---------|---------|-------------|
 | `ESP32_PORT` | `/dev/ttyACM0` (Linux) / `COM6` (Windows) | ESP32 USB serial port |
 | `ESP32_BAUD` | `115200` | Serial baud rate |
-| `SERIAL_X` | `'NTAM63XD'` | FTDI chip serial of the X-axis adapter; Z adapters are auto-assigned from whatever remains |
+| `SERIAL_X` | `'NTAMU6TO'` | FTDI chip serial of the X-axis adapter; Z adapters are auto-assigned from whatever remains |
 | `JOG_SPEED_RPM` | `200` | Jog speed (10–3000) |
 | `JOG_ACCEL` | `0` | Jog acceleration (0–255) |
 | `Z_INVERT` / `X_INVERT` | `False` | Flip the physical rotation direction |

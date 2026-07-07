@@ -43,7 +43,7 @@ HTTP_PORT  = 8000              # FastAPI server port
 # NUC reboots and USB re-enumeration. Only the X adapter needs an explicit
 # serial; the two Z adapters drive paired motors and are interchangeable,
 # so we just take whichever two FTDI adapters remain.
-SERIAL_X = 'NTAM63XD'
+SERIAL_X = 'NTAMU6TO'
 
 JOG_SPEED_RPM = 200   # 10~3000
 JOG_ACCEL     = 0     # 0~255
