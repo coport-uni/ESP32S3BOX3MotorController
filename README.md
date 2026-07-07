@@ -39,7 +39,7 @@ follow in the sections below.
 | Firmware build / flash | `idf.py -p COM<N> flash monitor` | `idf.py -p /dev/ttyACM0 flash monitor` |
 | List USB2CAN ports | `python CAN2USBAdapterDeviceRecognition.py` (D2XX) | `pyftdi` one-liner — see "Verify USB2CAN" below |
 | Run PC bridge | `launch_bridge.bat` (double-click) | `python3 bridge.py` (after `pip install -r requirements.txt`) |
-| FTDI driver / permission fix | (handled by D2XX driver) | host udev rule — see [SETUP_UBUNTU.md](SETUP_UBUNTU.md) |
+| FTDI driver / permission fix | Zadig → **libusbK** per adapter — see ["Windows: one-time USB2CAN driver setup"](#windows-one-time-usb2can-driver-setup-zadig--libusb) | host udev rule — see [SETUP_UBUNTU.md](SETUP_UBUNTU.md) |
 
 ## Build / Flash
 
@@ -84,6 +84,44 @@ live at the top of [bridge.py](bridge.py) on the PC side.
 > The bridge shares the COM port with `idf.py monitor`. Close the monitor
 > before launching the bridge.
 
+### Windows: one-time USB2CAN driver setup (Zadig + libusb)
+
+`bridge.py` / `mks_motor.py` talk to the USB2CAN adapters through
+**pyftdi**, which is a **libusb**-based library. Windows binds the FTDI
+D2XX / VCP (COM-port) driver to these adapters by default, and libusb
+**cannot open** a device held by that driver — you'll get
+`libusb_open ... NOT_SUPPORTED` (or `No backend available` when the
+libusb DLL itself is missing). Fix it once per adapter:
+
+1. **Install the libusb backend** (in addition to the bridge deps):
+   ```powershell
+   pip install -r requirements.txt   # pyserial + pyftdi
+   pip install libusb                 # ships libusb-1.0.dll for pyftdi
+   ```
+   If pyftdi still reports `No backend available`, make sure
+   `libusb-1.0.dll` is on `PATH` (the `libusb` package bundles it under
+   its own package directory).
+2. **Swap the driver with [Zadig](https://zadig.akeo.ie/)** (run as
+   administrator):
+   - **Options → List All Devices**
+   - select each USB2CAN adapter (USB ID **`0403 6001`**)
+   - choose **`libusbK`**, then **Replace Driver**
+     (⚠️ **WinUSB does *not* work** with these adapters — it installs but
+     every transfer fails with `NOT_SUPPORTED`)
+   - unplug/replug the adapter so it re-enumerates
+
+   Repeat for **every** adapter (each Z and X). A newly plugged adapter
+   needs this once.
+
+> **Do not** run Zadig on the ESP32-S3-BOX-3 — it's a CDC device, not
+> `0403 6001`. Only replace the driver on the USB2CAN adapters.
+
+Trade-off: once an adapter is on libusbK it is **no longer a COM port**,
+so the D2XX-based `CAN2USBAdapterDeviceRecognition.py` and the NTREX
+USB2CAN UI utility can't see it. Read serials with the `pyftdi` one-liner
+(below), and do any adapter bitrate/filter configuration in the UI
+utility **before** switching to libusbK.
+
 ### First-time setup: identify the X adapter serial
 
 USB2CAN adapter (FTDI FT232R family, VID:PID `0403:6001`) enumeration order
@@ -95,10 +133,14 @@ serial in `SERIAL_X`, the mapping is stable across reboots.
 To find which serial belongs to the X adapter (one-time per hardware
 swap), disconnect everything except the X adapter and run:
 
-**Windows** (D2XX-based):
+**Windows** — `CAN2USBAdapterDeviceRecognition.py` uses D2XX, which only
+sees the adapter **before** it's switched to libusbK (see "Windows:
+one-time USB2CAN driver setup"). Run it before the driver swap:
 ```powershell
 python CAN2USBAdapterDeviceRecognition.py
 ```
+Already on libusbK? Use the `pyftdi` one-liner shown under Linux below —
+it works identically on Windows.
 
 **Linux / Docker** ([CAN2USBAdapterDeviceRecognition.py](CAN2USBAdapterDeviceRecognition.py)
 uses the proprietary D2XX library which is unreliable inside containers —
@@ -265,6 +307,15 @@ Any other line from the ESP32 is silently ignored by `bridge.py`.
   drops the first command after a fresh CAN connection. `setup()` retries
   each command 3 times; persistent failure usually means motor power,
   wiring, or termination — not software.
+
+### Windows specific
+- **`ValueError: No backend available`**: pyftdi can't find the libusb
+  DLL. `pip install libusb` and make sure `libusb-1.0.dll` is on `PATH`
+  (see "Windows: one-time USB2CAN driver setup").
+- **`NotImplementedError: Operation not supported or unimplemented on
+  this platform` / `libusb_open ... NOT_SUPPORTED`**: the adapter is
+  still on the FTDI D2XX/VCP (or WinUSB) driver. Switch it to **libusbK**
+  with Zadig — WinUSB is *not* sufficient for these adapters.
 
 ### Linux / Docker specific
 - **`ModuleNotFoundError: No module named 'serial'` / `pyftdi`**: the

@@ -438,3 +438,15 @@ Rail tab.
 > Pairs with rail_bridge.py (LinearMotorController PR #17, commit
 > 31a6fd8): the bridge maps Y+/Y-/Y0 -> rail jog, ignores X/Z/MOVE, and
 > pushes STAT:<conn>:<mm>. Origin = Home (0); displacement = position.
+
+## 2026-06-24 | Single Z-axis bring-up test script
+- [x] Add `claude_test/test_single_z.py` — interactive probe for one
+      freshly-assembled Z motor (single adapter, no paired partner)
+- [x] Auto-homing OFF by default; endstops armed manually so jog/move
+      respect limits during unverified bring-up
+- [x] Expose `Z_INVERT` / `Z_COORD_INVERT` / `JOG_SPEED_RPM` as constants
+      to flip after the first direction check
+- [x] Document in `claude_test/README.md`
+
+> Single-Z probe lets a new Z assembly be jogged/moved/homed one command
+> at a time before trusting it to bridge.py's paired auto-home path.
