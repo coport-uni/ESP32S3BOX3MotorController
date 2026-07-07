@@ -251,7 +251,7 @@ Defaults (edit at the top of [bridge.py](bridge.py) if needed):
 | `JOG_ACCEL` | `0` | Jog acceleration (0–255) |
 | `Z_INVERT` / `X_INVERT` | `False` | Flip the physical rotation direction |
 | `HOMING_ENABLED` | `True` | Run `home_all()` on startup. Set False when bringing up new wiring so a wrong direction won't slam the mechanism into an end-stop |
-| `HOME_DIR_Z` / `HOME_DIR_X` | `0x00` / `0x01` | Direction byte sent to MKS `0x90`. Picks which limit switch (the one in this direction of travel) becomes the origin |
+| `HOME_DIR_Z` / `HOME_DIR_X` | `0x00` / `0x00` | Direction byte sent to MKS `0x90`. Picks which limit switch (the one in this direction of travel) becomes the origin. Both axes home off the `0x00`-end limit on this rig |
 
 ## Folder layout
 

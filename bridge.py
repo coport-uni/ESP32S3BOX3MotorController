@@ -68,7 +68,7 @@ HOMING_ENABLED = True
 # this direction during homing, so the limit switch on that side becomes
 # the origin. Flip 0x00 <-> 0x01 to home off the opposite end.
 HOME_DIR_Z = 0x00
-HOME_DIR_X = 0x01
+HOME_DIR_X = 0x00
 
 # How long to wait between reconnect attempts when the ESP32 link drops.
 RECONNECT_DELAY_S = 2.0
