@@ -86,6 +86,16 @@ live at the top of [bridge.py](bridge.py) on the PC side.
 
 ### Windows: one-time USB2CAN driver setup (Zadig + libusb)
 
+> **Windows only — skip this section on Linux / Docker.** On Linux the
+> pyftdi/libusb backend is already in place (`pip install -e ".[bridge]"`
+> pulls `pyftdi`, which uses the system `libusb-1.0`), so there is **no
+> Zadig / libusbK / D2XX** step. The only thing in pyftdi's way is the
+> kernel `ftdi_sio` driver, which `release_ftdi_sio()` detaches at bridge
+> startup (`prepare_usb_nodes()` rebuilds the stale `/dev/bus/usb` nodes).
+> If `Ftdi.list_devices()` returns **0** on Linux it means **no adapter is
+> plugged in** (or `ftdi_sio`/stale nodes) — *not* a missing backend; see
+> the Linux/Docker troubleshooting entry below.
+
 `bridge.py` / `mks_motor.py` talk to the USB2CAN adapters through
 **pyftdi**, which is a **libusb**-based library. Windows binds the FTDI
 D2XX / VCP (COM-port) driver to these adapters by default, and libusb
@@ -350,3 +360,11 @@ Any other line from the ESP32 is silently ignored by `bridge.py`.
   to the adapter between unbind and open. `release_ftdi_sio()` runs
   at script startup, but a host-level udev rule (see
   [SETUP_UBUNTU.md](SETUP_UBUNTU.md)) is the permanent fix.
+- **`Ftdi.list_devices()` returns 0 on Linux** (or `RuntimeError: X
+  adapter ... not connected`): this is **not** a driver/backend problem —
+  libusb is used directly on Linux (no Zadig). It means **no `0403:6001`
+  adapter is actually on the bus**, or `ftdi_sio` is still bound / the
+  `/dev/bus/usb` nodes are stale. Check with `lsusb | grep 0403`; if the
+  adapter is physically present, `prepare_usb_nodes()` + `release_ftdi_sio()`
+  (run at bridge startup) rebuild the nodes and detach the driver. The
+  libusb backend itself is fine as long as `pyftdi` imports.
