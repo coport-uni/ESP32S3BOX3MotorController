@@ -164,6 +164,23 @@ need to be identified — `bridge.py` opens whichever two FTDI adapters
 remain and uses them as the paired Z motors. If you ever physically
 relabel the X adapter, repeat this step.
 
+> **Caveat — "the remaining two = Z" only holds with one gantry per host.**
+> `MKSMotor.open_xz()` names X by serial and grabs *whichever two other
+> FTDI adapters are present* as Z. That is correct only when the host has
+> **exactly this gantry's three adapters** on it. If a single machine ever
+> drives **more than one** XZ gantry (e.g. this driver reused for several
+> cells on one NUC), `Ftdi.list_devices()` returns *all* gantries' adapters
+> and "the remaining two" can pick up **another gantry's Z**. In that case,
+> either run **one gantry per host**, or identify **all three** adapters by
+> serial (X + both Z) so each gantry opens only its own — don't rely on the
+> leftover-two shortcut.
+
+**Single-adapter bring-up.** To exercise one freshly-assembled motor on its
+own (no X, no paired Z), open a single adapter with
+`MKSMotor.open(serial=…)` instead of `open_xz()` — see
+[`claude_test/test_single_z.py`](claude_test/test_single_z.py), which jogs /
+moves / homes one motor a command at a time with auto-homing off.
+
 ### Launch
 
 **Windows:**
