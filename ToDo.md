@@ -450,3 +450,17 @@ Rail tab.
 
 > Single-Z probe lets a new Z assembly be jogged/moved/homed one command
 > at a time before trusting it to bridge.py's paired auto-home path.
+
+## 2026-07-28 — NUC2 Cell 5 bench: single-motor group path verified
+
+- [x] The one-motor group path (home_sync / move_sync / stop_group_hard
+      with a single MKSMotor) drove InnoCORESDL Cell 5's standalone Z
+      axis through real orchestrator runs: home 15.5 s, 0<->50 mm
+      strokes ~3.6 s, a 400 mm stroke 10.5 s, re-homes clean. Adapter:
+      NTREX USB2CAN, FTDI serial NTB3EP5R.
+- [x] Bench note: if the adapter loses USB power (hub replug/brownout),
+      setup() afterwards gets no SR_vFOC ack until the MOTOR DRIVER is
+      power-cycled -- re-opening the FTDI alone does not recover the
+      CAN side. Keep the adapter off shared hubs that get replugged.
+- [x] This fork (coport-uni) exists to carry such bench notes;
+      upstream is kkhyunhho/ESP32S3BOX3MotorController.
